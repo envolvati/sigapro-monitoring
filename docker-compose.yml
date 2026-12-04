@@ -27,6 +27,7 @@ services:
     command: -config.file=/etc/loki/local-config.yaml
     volumes:
       - ./config/loki.yaml:/etc/loki/local-config.yaml
+      - loki_data:/tmp/loki
     expose:
       - "3100"
     networks:
@@ -63,3 +64,5 @@ volumes:
     name: sigapro_grafana_data
   prometheus_data:
     name: sigapro_prometheus_data
+  loki_data:
+    name: sigapro_loki_data
