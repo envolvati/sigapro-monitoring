@@ -1,0 +1,198 @@
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: SRE-Agent-Webhook
+    receivers:
+      - uid: sre_agent_webhook
+        type: webhook
+        disableResolveMessage: false
+        settings:
+          url: http://sigapro-sre-agent:3030/webhooks/grafana
+          httpMethod: POST
+
+policies:
+  - orgId: 1
+    receiver: SRE-Agent-Webhook
+    group_by: ['alertname', 'grafana_folder', 'service_name']
+    group_wait: 10s
+    group_interval: 30s
+    repeat_interval: 1h
+
+groups:
+  - orgId: 1
+    name: Sigapro-Critical-Alerts
+    folder: SRE-Alerts
+    interval: 30s
+    rules:
+      - uid: high_http_5xx_rate
+        title: Taxa Elevada de Erros HTTP 5xx
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: sum(rate(http_requests_total{status=~"5.."}[2m])) by (service_name) / sum(rate(http_requests_total[2m])) by (service_name) * 100
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: '-100'
+            model:
+              conditions:
+                - evaluator:
+                    params: [1]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    params: []
+                    type: last
+              datasource:
+                type: __expr__
+                uid: '-100'
+              expression: A
+              refId: B
+              type: threshold
+        for: 1m
+        annotations:
+          summary: Taxa de erros 5xx acima de 1% no serviço {{ $labels.service_name }}
+          description: O serviço {{ $labels.service_name }} está retornando mais de 1% de respostas com erro 5xx.
+        labels:
+          severity: critical
+
+      - uid: high_latency_p95
+        title: Latência Excessiva (p95 > 1.5s)
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le, service_name))
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: '-100'
+            model:
+              conditions:
+                - evaluator:
+                    params: [1.5]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    params: []
+                    type: last
+              datasource:
+                type: __expr__
+                uid: '-100'
+              expression: A
+              refId: B
+              type: threshold
+        for: 2m
+        annotations:
+          summary: Latência p95 superior a 1500ms no serviço {{ $labels.service_name }}
+          description: A latência p95 observada no serviço {{ $labels.service_name }} ultrapassou o limiar de 1.5s.
+        labels:
+          severity: warning
+
+      - uid: service_target_down
+        title: Serviço Fora do Ar ou Alvo Down
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 180
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: up == 0
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 180
+              to: 0
+            datasourceUid: '-100'
+            model:
+              conditions:
+                - evaluator:
+                    params: [0]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    params: []
+                    type: last
+              datasource:
+                type: __expr__
+                uid: '-100'
+              expression: A
+              refId: B
+              type: threshold
+        for: 1m
+        annotations:
+          summary: Alvo de monitoramento {{ $labels.instance }} está inacessível (down)
+          description: O Prometheus não conseguiu raspar métricas do serviço {{ $labels.instance }}.
+        labels:
+          severity: critical
+
+      - uid: loki_error_burst
+        title: Rajada de Erros nos Logs da Aplicação
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: loki
+            model:
+              expr: sum(count_over_time({container_id=~".+"} |= "ERROR" [2m])) by (container_id)
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: '-100'
+            model:
+              conditions:
+                - evaluator:
+                    params: [5]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    params: []
+                    type: last
+              datasource:
+                type: __expr__
+                uid: '-100'
+              expression: A
+              refId: B
+              type: threshold
+        for: 1m
+        annotations:
+          summary: Rajada de erros nos logs do container {{ $labels.container_id }}
+          description: Mais de 5 entradas de log com ERROR em 2 minutos detectadas pelo Loki.
+        labels:
+          severity: critical

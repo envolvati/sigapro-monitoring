@@ -43,6 +43,7 @@ services:
     image: grafana/grafana:13.1.1
     volumes:
       - ./grafana/provisioning/datasources/datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml
+      - ./grafana/provisioning/alerting/alerting.yaml:/etc/grafana/provisioning/alerting/alerting.yaml
     ports:
       - "3001:3000" # O Coolify vai ler essa porta para colocar o HTTPS
     networks:
