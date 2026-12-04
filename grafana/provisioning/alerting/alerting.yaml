@@ -29,7 +29,7 @@ groups:
         title: Taxa Elevada de Erros HTTP 5xx
         condition: B
         noDataState: OK
-        execErrState: Error
+        execErrState: KeepLast
         data:
           - refId: A
             relativeTimeRange:
@@ -74,7 +74,7 @@ groups:
         title: Latência Excessiva (p95 > 1.5s)
         condition: B
         noDataState: OK
-        execErrState: Error
+        execErrState: KeepLast
         data:
           - refId: A
             relativeTimeRange:
@@ -119,7 +119,7 @@ groups:
         title: Serviço Fora do Ar ou Alvo Down
         condition: B
         noDataState: OK
-        execErrState: Error
+        execErrState: KeepLast
         data:
           - refId: A
             relativeTimeRange:
@@ -164,7 +164,7 @@ groups:
         title: Rajada de Erros nos Logs da Aplicação
         condition: B
         noDataState: OK
-        execErrState: Error
+        execErrState: KeepLast
         data:
           - refId: A
             relativeTimeRange:
