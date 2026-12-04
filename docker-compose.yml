@@ -17,6 +17,8 @@ services:
     command: [ "-config.file=/etc/tempo.yaml" ]
     volumes:
       - ./config/tempo.yaml:/etc/tempo.yaml
+    expose:
+      - "3200"
     networks:
       - coolify
 
@@ -25,6 +27,8 @@ services:
     command: -config.file=/etc/loki/local-config.yaml
     volumes:
       - ./config/loki.yaml:/etc/loki/local-config.yaml
+    expose:
+      - "3100"
     networks:
       - coolify
 
