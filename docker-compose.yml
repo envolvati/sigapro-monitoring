@@ -34,6 +34,7 @@ services:
       - --config.file=/etc/prometheus/prometheus.yml
     volumes:
       - ./config/prometheus.yaml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
     ports:
       - "9090:9090"
     networks:
@@ -43,6 +44,7 @@ services:
     image: grafana/grafana:13.1.1
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning
+      - grafana_data:/var/lib/grafana
     ports:
       - "3001:3000" # O Coolify vai ler essa porta para colocar o HTTPS
     networks:
@@ -51,3 +53,9 @@ services:
 networks:
   coolify:
     external: true
+
+volumes:
+  grafana_data:
+    name: sigapro_grafana_data
+  prometheus_data:
+    name: sigapro_prometheus_data

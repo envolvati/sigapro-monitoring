@@ -8,7 +8,7 @@ contactPoints:
         type: webhook
         disableResolveMessage: false
         settings:
-          url: http://sigapro-sre-agent:3030/webhooks/grafana
+          url: https://sre.sigapro.com/webhooks/grafana
           httpMethod: POST
 
 policies:
@@ -28,6 +28,8 @@ groups:
       - uid: high_http_5xx_rate
         title: Taxa Elevada de Erros HTTP 5xx
         condition: B
+        noDataState: OK
+        execErrState: Error
         data:
           - refId: A
             relativeTimeRange:
@@ -71,6 +73,8 @@ groups:
       - uid: high_latency_p95
         title: Latência Excessiva (p95 > 1.5s)
         condition: B
+        noDataState: OK
+        execErrState: Error
         data:
           - refId: A
             relativeTimeRange:
@@ -114,6 +118,8 @@ groups:
       - uid: service_target_down
         title: Serviço Fora do Ar ou Alvo Down
         condition: B
+        noDataState: OK
+        execErrState: Error
         data:
           - refId: A
             relativeTimeRange:
@@ -157,6 +163,8 @@ groups:
       - uid: loki_error_burst
         title: Rajada de Erros nos Logs da Aplicação
         condition: B
+        noDataState: OK
+        execErrState: Error
         data:
           - refId: A
             relativeTimeRange:
